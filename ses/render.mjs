@@ -5,10 +5,10 @@ const mime = { ".json": "application/json", ".html": "text/html", ".js": "text/j
 const srv = http.createServer((q, r) => { const p = path.resolve(KOK, "." + decodeURIComponent(q.url.split("?")[0])); if (!p.startsWith(KOK + path.sep)) { r.writeHead(404); r.end(); return; } fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": mime[path.extname(p)] || "application/octet-stream" }); r.end(d); } }); }).listen(0, "127.0.0.1");   // yalnız bu bilgisayar; ağdaki başkası bağlanamaz
 await new Promise((ok) => (srv.listening ? ok() : srv.once("listening", ok)));   // adres verilince dinleme gecikmeli başlar
 const port = srv.address().port;
-const br = await puppeteer.launch({ executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: "new", args: ["--autoplay-policy=no-user-gesture-required"] });
+const br = await puppeteer.launch({ executablePath: process.env.CHROME || (process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), headless: "new", args: ["--autoplay-policy=no-user-gesture-required"] });
 try {
   const pg = await br.newPage(); pg.on("pageerror", (e) => console.log("[hata]", e.message));
-  await pg.goto(`http://127.0.0.1:${port}/ses/ses.html?o=/${process.argv[2]}`); await pg.waitForFunction("window.hazir", { timeout: 20000 });
+  await pg.goto(`http://127.0.0.1:${port}/ses/ses.html?o=/${process.argv[2].replaceAll("\\", "/")}`); await pg.waitForFunction("window.hazir", { timeout: 20000 });
   const [L, R] = await pg.evaluate(() => window.render());
   const f = (b) => new Float32Array(new Uint8Array(Buffer.from(b, "base64")).buffer);
   const l = f(L), rr = f(R), n = l.length, out = Buffer.alloc(44 + n * 4);

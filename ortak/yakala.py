@@ -6,7 +6,10 @@ Sayfa ortak/surucu.js'i kur()/kare(f) ile çağırır; kareler cikis/0000.png ..
 Zaman kare numarasından gelir; Math.random yok, iki koşu aynı kareyi verir."""
 import http.server, os, sys, subprocess, threading, shutil, tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+_VARSAYILAN_CHROME = {"win32": r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                      "linux": "google-chrome"}.get(sys.platform, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+CHROME = os.environ.get("CHROME", _VARSAYILAN_CHROME)   # Windows portu (FC Youtube Editör, 30.11.2026)
+ANGLE = {"win32": "d3d11", "darwin": "metal"}.get(sys.platform, "default")
 sayfa, cikis = sys.argv[1], os.path.abspath(sys.argv[2])
 W, H = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (1920, 1080)
 import re
@@ -18,6 +21,7 @@ os.makedirs(cikis)
 import time
 bitti = threading.Event(); durum = {"hata": None, "son": time.time(), "kare": 0}
 class I(http.server.SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"   # Windows: keep-alive; yeni bağlantı fırtınası "Failed to fetch" veriyordu
     def __init__(s, *a, **k): super().__init__(*a, directory=KOK, **k)
     def log_message(s, *a): pass
     def end_headers(s): s.send_header("Cache-Control", "no-store"); super().end_headers()
@@ -33,11 +37,12 @@ class I(http.server.SimpleHTTPRequestHandler):
             bitti.set()
         s.send_response(200); s.send_header("Content-Length", "0"); s.end_headers()
 http.server.ThreadingHTTPServer.allow_reuse_address = True
+http.server.ThreadingHTTPServer.request_queue_size = 128   # Windows: kısa kuyruk bağlantıyı reddediyordu
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), I); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 prof = tempfile.mkdtemp(prefix="vm-yakala-")
-p = subprocess.Popen([CHROME, "--headless=new", f"--user-data-dir={prof}", "--no-first-run", "--use-angle=metal", "--enable-gpu",
-                      "--ignore-gpu-blocklist", f"--window-size={W},{H}", f"http://127.0.0.1:{port}/{sayfa}"],
+p = subprocess.Popen([CHROME, "--headless=new", f"--user-data-dir={prof}", "--no-first-run", f"--use-angle={ANGLE}", "--enable-gpu",
+                      "--ignore-gpu-blocklist", "--js-flags=--expose-gc", f"--window-size={W},{H}", f"http://127.0.0.1:{port}/{sayfa}"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     ok = False

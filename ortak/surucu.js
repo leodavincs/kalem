@@ -11,6 +11,7 @@ export async function surucu(kur, kare, KARE = 240) {
       const cv = await kare(f);
       const b = await new Promise((ok) => cv.toBlob(ok, "image/png"));
       await fetch("/kare?i=" + f, { method: "POST", body: b });
+      if (globalThis.gc && f % 10 === 9) gc();   // Windows portu: biriken PNG blob'ları Chrome'un blob kotasını (boş diske bağlı) doldurmasın
     }
     await fetch("/bitti", { method: "POST", body: "tamam" });
   } catch (e) { await log("HATA " + (e.stack || e)); await fetch("/bitti", { method: "POST", body: "hata " + e }); }
