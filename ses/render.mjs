@@ -2,7 +2,8 @@
 import http from "http"; import fs from "fs"; import path from "path"; import puppeteer from "puppeteer-core";
 const KOK = path.resolve(import.meta.dirname, "..");
 const CHROME = process.env.CHROME ||
-  ({ win32: "C:/Program Files/Google/Chrome/Application/chrome.exe", darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" }[process.platform]) ||
+  (process.platform === "win32" ? [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA].filter(Boolean).map((p) => path.join(p, "Google/Chrome/Application/chrome.exe")).find(fs.existsSync)
+    : process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : undefined) ||
   ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium"].find(fs.existsSync);
 if (!CHROME) throw new Error("Google Chrome bulunamadı; CHROME değişkeniyle çalıştırılabilir dosya yolunu ver");
 const mime = { ".json": "application/json", ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript" };

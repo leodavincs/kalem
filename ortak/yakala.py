@@ -6,7 +6,9 @@ Sayfa ortak/surucu.js'i kur()/kare(f) ile çağırır; kareler cikis/0000.png ..
 Zaman kare numarasından gelir; Math.random yok, iki koşu aynı kareyi verir."""
 import http.server, os, sys, subprocess, threading, shutil, tempfile
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_VARSAYILAN_CHROME = {"win32": r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+_WIN_CHROME = [os.path.join(p, "Google", "Chrome", "Application", "chrome.exe")
+               for p in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")) if p]
+_VARSAYILAN_CHROME = {"win32": next((p for p in _WIN_CHROME if os.path.isfile(p)), r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
                       "linux": "google-chrome"}.get(sys.platform, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 CHROME = os.environ.get("CHROME", _VARSAYILAN_CHROME)   # Windows portu (FC Youtube Editör, 30.11.2026)
 ANGLE = {"win32": "d3d11", "darwin": "metal"}.get(sys.platform, "default")

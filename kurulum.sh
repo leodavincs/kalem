@@ -8,6 +8,6 @@ for d in motorlar/paperjs motorlar/pixijs motorlar/threejs motorlar/yardimci mot
   (cd "$K/$d" && npm install --no-audit --no-fund --loglevel=error)
 done
 command -v ffmpeg >/dev/null || echo "UYARI: ffmpeg yok (brew install ffmpeg)"
-[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ] || [ -n "$CHROME" ] || echo "UYARI: Google Chrome bulunamadı; CHROME değişkeniyle yolunu ver"
+[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ] || [ -n "$CHROME" ] || command -v google-chrome >/dev/null || command -v chromium >/dev/null || command -v chromium-browser >/dev/null || echo "UYARI: Google Chrome bulunamadı; CHROME değişkeniyle yolunu ver"
 python3 -c "import manim" 2>/dev/null || echo "Not: Manim kurulu değil; formül sahneleri için: python3 -m pip install manim (ya da MANIM_PY ile başka bir python göster)"
 echo tamam

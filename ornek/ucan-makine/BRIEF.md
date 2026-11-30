@@ -35,7 +35,7 @@ Sahneler sonra sayfa çevirme geçişleriyle birleşir, üstüne kareye kilitli 
 - `olaylar.json`: ses için olay listesi: `[{"kare": 12, "tur": "cizgi|tik|vurus|dusme|hisirti|parilti|kanat|sayac", "guc": 0.0-1.0}]`. Kalem çizgisi başlangıcı, çarpma, sayaç adımı, kanat vuruşu gibi anlar. Gerçekte görüntüdeki anla aynı kare.
 - Tarayıcı motorları: `python3 ortak/yakala.py ornek/ucan-makine/sahneler/<NN>/sayfa.html <kare_klasoru>` (paket kökünden; sayfa `/ortak/surucu.js`'i import eder, `surucu(kur, kare, KARE)`). Kütüphaneler `/motorlar/<motor>/node_modules/...` altında (paperjs, pixijs, threejs, yardimci = matter/rapier/gl-transitions/tsparticles/anime). ffmpeg'de drawtext YOK, yazı motorun içinde çizilir.
 - HyperFrames CLI: `motorlar/hyperframes/node_modules/.bin/hyperframes` (örnek kullanım `sahneler/02-hyperframes/calistir.sh`). GSAP `motorlar/hyperframes/node_modules/gsap/dist/gsap.min.js`.
-- Manim: repo kökünde `.venv-manim/bin/python` (Windows: `.venv-manim/Scripts/python.exe`) varsa onu kullan (`MANIM_PY`), yoksa sistemdeki `python3 -m manim`.
+- Manim: `calistir.sh` repo kökündeki `.venv-manim/bin/python` (Windows: `.venv-manim/Scripts/python.exe`) varsa onu kendisi seçer, yoksa sistemdeki `python3 -m manim`; başka python için `MANIM_PY`'ye mutlak yol ver.
 - Bitince `kontrol.png`'ye ve birkaç tam kareye kendin bak (Read ile): yazı taşıyor mu, boş/kırık kare var mı, renkler defter dilinde mi. En fazla 3 düzeltme turu.
 
 ## Rapor (Türkçe, kısa, en fazla 12 satır)
