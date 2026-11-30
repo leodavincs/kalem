@@ -1,5 +1,5 @@
 #!/bin/bash
-# Motor paketlerini kurar. Gerekenler: Node 20+, Python 3, ffmpeg, Google Chrome. Manim isteğe bağlı (pip install manim).
+# Motor paketlerini kurar. Gerekenler: Node 22.12+, Python 3, ffmpeg, Google Chrome. Manim isteğe bağlı (pip install manim).
 set -e
 K="$(cd "$(dirname "$0")" && pwd)"
 for d in motorlar/paperjs motorlar/pixijs motorlar/threejs motorlar/yardimci motorlar/hyperframes ses; do

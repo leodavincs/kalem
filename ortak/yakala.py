@@ -45,7 +45,7 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), I); port = srv.server_ad
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 prof = tempfile.mkdtemp(prefix="vm-yakala-")
 from urllib.parse import quote
-sayfa_url = quote(sayfa.replace("\\", "/"), safe="/:?&=%")
+sayfa_url = quote(sayfa.replace("\\", "/"), safe="/:?&=%+")
 p = subprocess.Popen([CHROME, "--headless=new", f"--user-data-dir={prof}", "--no-first-run", f"--use-angle={ANGLE}", "--enable-gpu",
                       "--ignore-gpu-blocklist", "--js-flags=--expose-gc", f"--window-size={W},{H}", f"http://127.0.0.1:{port}/{sayfa_url}"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

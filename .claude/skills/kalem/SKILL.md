@@ -27,7 +27,7 @@ Yardımcılar sahne çizmez, bir motorun içinde ona yardım eder:
 |---|---|
 | Hafif şeyler düşüyor, devriliyor, zıplıyor | Matter.js |
 | Ağır şeyler kayıyor, üst üste yığılıyor | Rapier |
-| Sahneden sahneye geçiş (125 hazır geçiş, sayfa çevirme = BookFlip) | gl-transitions (`ortak/gecis.html`) |
+| Sahneden sahneye geçiş (100+ hazır geçiş, sayfa çevirme = BookFlip) | gl-transitions (`ortak/gecis.html`) |
 | Bir şey ekrana yay gibi zıplayarak geliyor | Anime.js |
 | Konfeti, yıldız, emoji yağmuru | tsParticles |
 | 3D modeli küçültmek | glTF-Transform |
@@ -55,7 +55,7 @@ Bu tablo bir kişinin zevkiyle kuruldu: 20 araç aynı sahneyle yarıştırıld�
 - Tarayıcı motorları: sayfa `/ortak/surucu.js`'teki `surucu(kur, kare, KARE)`'yi çağırır, `kare(f)` çizilmiş bir canvas döndürür. Yakalama: `python3 ortak/yakala.py <sayfa yolu> <kare klasörü> [genişlik yükseklik]`, sonra ffmpeg ile mp4.
 - `olaylar.json`: `[{"kare": 12, "tur": "cizgi|tik|vurus|dusme|hisirti|parilti|kanat|sayac", "guc": 0-1}]`. Görüntüdeki anla aynı kare. Ses buradan üretilir, o yüzden ses ile görüntü hiç kaymaz.
 - Tarayıcı sayfasını yakalamadan önce JS'i `node --check` ile sına; sözdizimi hatasında sayfa hiç yüklenmez ve yakalayıcı 60 sn sonra durur.
-- Manim: repo kökünde `.venv-manim/bin/python` (Windows: `.venv-manim/Scripts/python.exe`) varsa onu kullan (`MANIM_PY`), LaTeX yoksa MathTex değil Text.
+- Manim: sahne betiği repo kökündeki `.venv-manim/bin/python` (Windows: `.venv-manim/Scripts/python.exe`) varsa onu kendisi seçer; başka python için `MANIM_PY`'ye mutlak yol ver, LaTeX yoksa MathTex değil Text.
 - ffmpeg'de yazı çizme (drawtext) yok; yazı motorun içinde çizilir.
 - Türkçe harfler (Ç Ğ Ş İ Ö Ü) eksiksiz; büyük harfe `toLocaleUpperCase('tr')`.
 - İlk kare dolu: siyahtan açılış yok. Son ~15 kare sakin (geçiş oraya biner).
@@ -64,4 +64,4 @@ Bu tablo bir kişinin zevkiyle kuruldu: 20 araç aynı sahneyle yarıştırıld�
 
 ## Kurulum
 
-`./kurulum.sh` motorların paketlerini kurar (Node 20+, Python 3, ffmpeg, Google Chrome gerekir; Manim isteğe bağlı: `pip install manim`).
+`./kurulum.sh` motorların paketlerini kurar (Node 22.12+, Python 3, ffmpeg, Google Chrome gerekir; Manim isteğe bağlı: `pip install manim`).

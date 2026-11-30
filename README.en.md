@@ -43,13 +43,13 @@ Output in `projeler/referans-<name>/`: `istemler.html` (three frames per scene, 
 | Formulas, graphs, diagrams | Manim |
 | A running machine as a notebook plate, teaching video | Levha (`motorlar/levha`) |
 
-Helpers: Matter.js and Rapier (physics), gl-transitions (125 transitions incl. page flip), Tone.js (frame-locked sound effects), Anime.js, tsParticles, glTF-Transform.
+Helpers: Matter.js and Rapier (physics), gl-transitions (100+ transitions incl. page flip), Tone.js (frame-locked sound effects), Anime.js, tsParticles, glTF-Transform.
 
 The table reflects one person's taste: 20 tools raced on the same scene and were scored by eye. Run your own tests and change it. It lives in `.claude/skills/kalem/SKILL.md`. The skill and its prompts are written in Turkish; Claude follows them in any language.
 
 ## Install
 
-Needs macOS, Linux or Windows 10/11, Node 20+, Python 3, ffmpeg, Google Chrome and [Claude Code](https://claude.com/claude-code). Manim is optional.
+Needs macOS, Linux or Windows 10/11, Node 22.12+, Python 3, ffmpeg, Google Chrome and [Claude Code](https://claude.com/claude-code). Manim is optional.
 
 ```bash
 git clone https://github.com/leodavincs/kalem.git
@@ -59,13 +59,13 @@ cd kalem
 
 ### Windows 10/11
 
-Install Git for Windows (Git Bash), Node 20+, Python 3, ffmpeg and Google Chrome. Install the packages from PowerShell:
+Install Git for Windows (Git Bash), Node 22.12+, Python 3, ffmpeg and Google Chrome. Install the packages from PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\kurulum.ps1
 ```
 
-Run the scene scripts (`calistir.sh`) from Git Bash; first check that `python3`, `node`, `ffmpeg` and `ffprobe` resolve there. If Chrome is not in its default location, set `CHROME` to `chrome.exe`. For a Manim virtual environment, set `MANIM_PY` to `.venv-manim/Scripts/python.exe`.
+Run the scene scripts (`calistir.sh`) from Git Bash; first check that `python3`, `node`, `ffmpeg` and `ffprobe` resolve there. If Chrome is not in its default location, set `CHROME` to `chrome.exe`. The Manim script finds a `.venv-manim` virtual environment at the repo root by itself; to use another python, set `MANIM_PY` to its **absolute** path.
 
 ```bash
 export CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe'   # only if it lives elsewhere

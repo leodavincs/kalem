@@ -1,8 +1,15 @@
 #!/bin/bash
 # Sahne 3 (Manim): video.mp4 + kontrol.png + olaylar.json
 set -e
-cd "$(dirname "$0")"
-PY="${MANIM_PY:-python3}"   # Manim kurulu python; başka bir ortamsa MANIM_PY ile ver
+D="$(cd "$(dirname "$0")" && pwd)"
+K="$(cd "$D/../../../.." && pwd)"
+cd "$D"
+# Manim kurulu python: önce MANIM_PY (mutlak yol), sonra repo kökündeki .venv-manim, yoksa python3
+if [ -n "${MANIM_PY:-}" ]; then PY="$MANIM_PY"
+elif [ -x "$K/.venv-manim/Scripts/python.exe" ]; then PY="$K/.venv-manim/Scripts/python.exe"
+elif [ -x "$K/.venv-manim/bin/python" ]; then PY="$K/.venv-manim/bin/python"
+else PY=python3
+fi
 T=$(mktemp -d)
 "$PY" -m manim render -r 1920,1080 --fps 30 --media_dir "$T" -v WARNING sahne.py Kaldirma
 SRC=$(find "$T" -name Kaldirma.mp4 | head -1)

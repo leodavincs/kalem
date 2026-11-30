@@ -12,6 +12,7 @@ const yum = (x) => x * x * (3 - 2 * x);
 async function kur() {
   const tr = (await (await fetch("/motorlar/yardimci/node_modules/gl-transitions/gl-transitions.json")).json()).find((t) => t.name === AD);
   if (!tr) throw new Error("geçiş yok: " + AD);
+  if ((tr.textures || []).length) throw new Error("ek doku gerektiren geçiş desteklenmiyor: " + AD + " (" + tr.textures.join(", ") + ")");
   const fs = `precision highp float; varying vec2 _uv; uniform sampler2D from, to; uniform float progress, ratio;
 vec4 getFromColor(vec2 uv){ return texture2D(from, uv); } vec4 getToColor(vec2 uv){ return texture2D(to, uv); }
 ${tr.glsl}
@@ -22,6 +23,7 @@ void main(){ gl_FragColor = transition(_uv); }`;
   for (const [k, v] of Object.entries(tr.defaultParams || {})) {
     const u = g.getUniformLocation(pr, k), t = tr.paramsTypes[k];
     if (t === "float") g.uniform1f(u, v); else if (t === "int" || t === "bool") g.uniform1i(u, +v);
+    else if (t === "ivec2") g.uniform2iv(u, v);
     else if (t === "vec2") g.uniform2fv(u, v); else if (t === "vec3") g.uniform3fv(u, v); else if (t === "vec4") g.uniform4fv(u, v);
   }
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);

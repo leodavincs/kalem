@@ -1,7 +1,10 @@
 # Windows: installs the engine packages (same job as kurulum.sh).
-# Needs Node 20+, Python 3, ffmpeg, Google Chrome, Git for Windows (Git Bash runs the scene scripts).
+# Needs Node 22.12+, Python 3, ffmpeg, Google Chrome, Git for Windows (Git Bash runs the scene scripts).
 # Run:  powershell -ExecutionPolicy Bypass -File .\kurulum.ps1
 $ErrorActionPreference = "Stop"
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js bulunamadi" }
+$nodeVersion = [version]((& node --version).TrimStart("v"))
+if ($nodeVersion -lt [version]"22.12.0") { throw "Node.js 22.12+ gerekli; bulunan: $nodeVersion" }
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dirs = @("motorlar/paperjs", "motorlar/pixijs", "motorlar/threejs", "motorlar/yardimci", "motorlar/hyperframes", "ses")
 

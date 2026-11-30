@@ -701,7 +701,8 @@ if __name__ == "__main__":
         with Havuz(CEK) as havuz: sonuc = havuz.map(parca_ciz, isler, chunksize=1)
     KARE, fark, ozet = {}, [], []
     for k_, f_, o_ in sonuc: KARE.update(k_); fark += f_; ozet += o_
-    open(os.path.join(ISK, "liste.txt"), "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(y).replace(os.sep, '/')}'\n" for _, _, y in isler))
+    _ffy = lambda y: os.path.abspath(y).replace(os.sep, "/").replace("'", "'\\''")
+    open(os.path.join(ISK, "liste.txt"), "w", encoding="utf-8").write("".join(f"file '{_ffy(y)}'\n" for _, _, y in isler))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(ISK, "liste.txt"), "-c", "copy", C + "-dur.mp4"], check=True)
     open(C + "-ozet.txt", "w").write("\n".join(ozet) + "\n"); shutil.rmtree(ISK, ignore_errors=True)
     adim(f"kareler yazıldı ({CEK} çekirdek, {N} kare, mp4 birleştirildi)")

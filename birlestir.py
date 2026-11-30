@@ -18,6 +18,7 @@ IS = os.path.join(P, "_is"); shutil.rmtree(IS, ignore_errors=True); os.makedirs(
 KOD = ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(FPS)]
 
 def ff(*a): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *a], check=True)
+def ffconcat_yolu(p): return os.path.abspath(p).replace(os.sep, "/").replace("'", "'\\''")
 def kare_say(v):
     return int(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
                                "stream=nb_read_frames", "-of", "csv=p=0", v], capture_output=True, text=True, check=True).stdout.strip())
@@ -90,7 +91,7 @@ if "--etiket" in sys.argv:
         zincir.append(f"{onceki}[e{k}]overlay={x}:{y}:enable='between(t,{ta:.3f},{tb:.3f})'[v{k}]"); onceki = f"[v{k}]"
     _etiket = (girdi, zincir, onceki, os.path.join(IS, "etiketli.mp4"))
 liste = os.path.join(IS, "liste.txt")
-open(liste, "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(p).replace(os.sep, '/')}'\n" for p in parca))
+open(liste, "w", encoding="utf-8").write("".join(f"file '{ffconcat_yolu(p)}'\n" for p in parca))
 sessiz = os.path.join(IS, "sessiz.mp4")
 ff("-f", "concat", "-safe", "0", "-i", liste, "-c", "copy", sessiz)
 if "--etiket" in sys.argv:
