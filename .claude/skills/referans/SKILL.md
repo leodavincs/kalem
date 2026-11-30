@@ -31,7 +31,7 @@ Bu skill reponun kökünden çalışır. Ek anahtar, hesap ya da internet gerekm
    - Ortak stili (`stil`) her istemin sonuna kısaca da ekle, çünkü her istem ayrı yapıştırılacak.
 5. **Sayfayı üret:** `python3 motorlar/referans/html_yap.py projeler/referans-<ad>`
    `istemler.md` ve `istemler.html` oluşur (her sahne: üç kare, Türkçe açıklama, İngilizce istem, kopyala düğmesi, "hepsini kopyala").
-6. **Kontrol.** `istemler.html`'i aç (macOS: `open`), bir iki sahnede istemi kareyle karşılaştır. Uyarı yazdıysa (istemsiz sahne) eksik sahneyi yaz.
+6. **Kontrol.** `istemler.html`'i aç (macOS: `open`, Linux: `xdg-open`, Windows: `start ""`), bir iki sahnede istemi kareyle karşılaştır. Uyarı yazdıysa (istemsiz sahne) eksik sahneyi yaz.
 7. Kullanıcıya şunu söyle: istemleri kendi video aracına sahne sahne yapıştır; sahneler arasında aynı karakter/stil tutsun istiyorsan ilk sahnenin çıktısını sonrakine referans görsel olarak ver.
 
 ## Sınırlar

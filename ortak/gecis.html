@@ -12,8 +12,7 @@ const yum = (x) => x * x * (3 - 2 * x);
 async function kur() {
   const tr = (await (await fetch("/motorlar/yardimci/node_modules/gl-transitions/gl-transitions.json")).json()).find((t) => t.name === AD);
   if (!tr) throw new Error("geçiş yok: " + AD);
-  const par = Object.entries(tr.paramsTypes || {}).map(([k, t]) => `uniform ${t} ${k};`).join("\n");
-  const fs = `precision highp float; varying vec2 _uv; uniform sampler2D from, to; uniform float progress, ratio; ${par}
+  const fs = `precision highp float; varying vec2 _uv; uniform sampler2D from, to; uniform float progress, ratio;
 vec4 getFromColor(vec2 uv){ return texture2D(from, uv); } vec4 getToColor(vec2 uv){ return texture2D(to, uv); }
 ${tr.glsl}
 void main(){ gl_FragColor = transition(_uv); }`;

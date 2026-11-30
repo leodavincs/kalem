@@ -6,9 +6,9 @@ Her hareketli parça için şablon = iskeletteki o parçanın çizgileri (parça
 biyel uçları biyelin, kayan pim kayanın kendi kaymasıyla). Ayrıca %50 bindirme (tasarım/çizim) yazılır. Model yok: OpenCV + NumPy."""
 import json, os, sys, zlib, copy
 import cv2, numpy as np
-D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); import mekanizma as MEK
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); import mekanizma as MEK; import gorsel_io as gio
 K = os.path.abspath(sys.argv[1]); AD = sys.argv[2] if len(sys.argv) > 2 else os.path.basename(os.path.normpath(K))
-GEO = json.load(open(os.path.join(K, "geometri.json"))); REF = cv2.imread(os.path.join(os.environ.get("LEVHA_REF_KLASOR", K), "levha.png")) ; ISK = cv2.imread(os.path.join(K, "iskelet.png"))   # LEVHA_REF_KLASOR: blueprint modunda Codex levhası yoksa referans yerine blueprint/ görseli
+GEO = json.load(open(os.path.join(K, "geometri.json"))); REF = gio.imread(os.path.join(os.environ.get("LEVHA_REF_KLASOR", K), "levha.png")) ; ISK = gio.imread(os.path.join(K, "iskelet.png"))   # LEVHA_REF_KLASOR: blueprint modunda Codex levhası yoksa referans yerine blueprint/ görseli
 H0, W0 = REF.shape[:2]; ink = lambda im, s: cv2.GaussianBlur(255 - cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32), (0, 0), s)
 Ia, Is = ink(REF, 3), ink(ISK, 3); ARA = 15; KAY = {}
 for p in GEO["parcalar"]:
@@ -56,6 +56,6 @@ os.makedirs(os.path.join(D, "cikti"), exist_ok=True); pan = []
 for gor, isk in (("levha.png", "iskelet.png"), ("govde.png", "iskelet-govde.png")):
     RK = os.environ.get("LEVHA_REF_KLASOR", K)
     if not os.path.exists(os.path.join(RK, gor)): continue
-    a = cv2.imread(os.path.join(RK, gor)).astype(np.float32); b = cv2.imread(os.path.join(K, isk)).astype(np.float32)
+    a = gio.imread(os.path.join(RK, gor)).astype(np.float32); b = gio.imread(os.path.join(K, isk)).astype(np.float32)
     o = (a * .5 + b * .5).astype(np.uint8); cv2.putText(o, f"{gor} %50 + {isk}", (20, 40), 0, 1.1, (30, 30, 160), 2); pan.append(o)
-cv2.imwrite(os.path.join(D, "cikti", AD + "-bindirme.png"), np.hstack(pan) if len(pan) > 1 else pan[0])
+gio.imwrite(os.path.join(D, "cikti", AD + "-bindirme.png"), np.hstack(pan) if len(pan) > 1 else pan[0])

@@ -7,7 +7,7 @@ Merkez çizgileri ve parça numarası balonları videoda üst katmanda (levha.py
 import json, os, sys, time, shutil, subprocess
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); import mekanizma as MEK
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); import mekanizma as MEK; import gorsel_io as gio
 W0, H0 = 1536, 1024
 ZEMIN_ORTA, ZEMIN_KENAR = np.array([122, 70, 18], np.float32), np.array([84, 46, 10], np.float32)        # BGR #12467a, #0a2e54
 IZGARA = np.array([255, 208, 159], np.float32); CIZGI = np.array([255, 244, 234], np.float32)
@@ -15,7 +15,7 @@ def _ilk_font(*yollar):
     for y in yollar:
         if os.path.exists(y): return y
     return yollar[-1]
-DAR_FONT = _ilk_font("/System/Library/Fonts/Supplemental/Arial Narrow.ttf", "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf", "/Library/Fonts/Arial.ttf")
+DAR_FONT = _ilk_font("/System/Library/Fonts/Supplemental/Arial Narrow.ttf", "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf", "/Library/Fonts/Arial.ttf", os.path.join(D, "..", "..", "ortak", "font", "EBGaramond.ttf"))
 DUZ_FONT = _ilk_font("/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", DAR_FONT)
 FONT = DAR_FONT
 def tr_buyuk(s): return s.replace("i", "İ").replace("ı", "I").upper()
@@ -38,7 +38,7 @@ def tarama(m, aralik=11, aci=45):
     return (t.astype(np.float32) / 255) * (m > 0)
 
 def ciz(K, ad):
-    t0 = time.time(); G = json.load(open(os.path.join(K, "geometri.json"))); isk = cv2.imread(os.path.join(K, "iskelet.png"))
+    t0 = time.time(); G = json.load(open(os.path.join(K, "geometri.json"))); isk = gio.imread(os.path.join(K, "iskelet.png"))
     mek = G.get("tur") == "mekanizma"
     if mek: parca = [p for p in G["parcalar"]]; govde = G.get("govde", [])
     else:                                            # eski dişli tasarımı (iskelet-yolu): parçalar dişli, gövde tasarla.py'deki kutular
@@ -51,7 +51,7 @@ def ciz(K, ad):
     hatchli = lambda p: bool(p.get("sekil")) and not any("daire" in e for e in p["sekil"][:1])     # dolu kesitler: kiriş, blok, tutamak (makara/dişli değil)
     gy = cv2.cvtColor(isk, cv2.COLOR_BGR2GRAY); hsv = cv2.cvtColor(isk, cv2.COLOR_BGR2HSV)
     kir = (((hsv[..., 0] < 12) | (hsv[..., 0] > 168)) & (hsv[..., 1] > 90)); cizgi = (gy < 128) & ~kir
-    if os.path.exists(os.path.join(K, "iskelet-govde.png")): cg = cv2.cvtColor(cv2.imread(os.path.join(K, "iskelet-govde.png")), cv2.COLOR_BGR2GRAY) < 128
+    if os.path.exists(os.path.join(K, "iskelet-govde.png")): cg = cv2.cvtColor(gio.imread(os.path.join(K, "iskelet-govde.png")), cv2.COLOR_BGR2GRAY) < 128
     else: cg = cizgi & ~cv2.dilate(np.any(list(PM.values()), 0).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
     z, g = zemin(W0, H0)
     def gorsel(cizgi_m, parcalar, kir_m):
@@ -68,7 +68,7 @@ def ciz(K, ad):
     ys = np.nonzero((GM | np.any(list(PM.values()), 0))[:, 1150:1490].any(1))[0]; ALT = int(ys.max()) + 8 if len(ys) else 920   # başlık bloğu şekillerin altına
     A = gorsel(cizgi, parca, kir); B = gorsel(cg, [], None)
     o = os.path.join(K, "blueprint"); os.makedirs(o, exist_ok=True)
-    cv2.imwrite(os.path.join(o, "levha.png"), A); cv2.imwrite(os.path.join(o, "govde.png"), B)
+    gio.imwrite(os.path.join(o, "levha.png"), A); gio.imwrite(os.path.join(o, "govde.png"), B)
     for f in ("geometri.json", "iskelet.png", "iskelet-govde.png"):
         if os.path.exists(os.path.join(K, f)): shutil.copy(os.path.join(K, f), o)
     return time.time() - t0, o

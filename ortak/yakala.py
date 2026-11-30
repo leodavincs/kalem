@@ -21,6 +21,9 @@ os.makedirs(cikis)
 import time
 bitti = threading.Event(); durum = {"hata": None, "son": time.time(), "kare": 0}
 class I(http.server.SimpleHTTPRequestHandler):
+    def handle(s):
+        try: super().handle()
+        except (ConnectionResetError, BrokenPipeError): pass   # Chrome closing a keep-alive socket at exit
     protocol_version = "HTTP/1.1"   # Windows: keep-alive; yeni bağlantı fırtınası "Failed to fetch" veriyordu
     def __init__(s, *a, **k): super().__init__(*a, directory=KOK, **k)
     def log_message(s, *a): pass
@@ -41,8 +44,10 @@ http.server.ThreadingHTTPServer.request_queue_size = 128   # Windows: kısa kuyr
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), I); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 prof = tempfile.mkdtemp(prefix="vm-yakala-")
+from urllib.parse import quote
+sayfa_url = quote(sayfa.replace("\\", "/"), safe="/:?&=%")
 p = subprocess.Popen([CHROME, "--headless=new", f"--user-data-dir={prof}", "--no-first-run", f"--use-angle={ANGLE}", "--enable-gpu",
-                      "--ignore-gpu-blocklist", "--js-flags=--expose-gc", f"--window-size={W},{H}", f"http://127.0.0.1:{port}/{sayfa}"],
+                      "--ignore-gpu-blocklist", "--js-flags=--expose-gc", f"--window-size={W},{H}", f"http://127.0.0.1:{port}/{sayfa_url}"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     ok = False

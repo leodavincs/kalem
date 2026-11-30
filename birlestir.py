@@ -6,10 +6,10 @@ ilk geçişte "gecis_etiketi"). Anlatım/tanıtım videosu için; düz kullanım
 Girdi: <proje>/zaman.json + her sahnenin <proje>/sahneler/<klasor>/video.mp4 ve olaylar.json.
 Çıktı: <proje>/cikti.mp4 (+ <proje>/_is/ ara dosyalar, <proje>/kontrol.png).
 Geçiş, A'nın son N karesiyle B'nin ilk N karesini üst üste bindirir; toplam süre = kareler toplamı - N x (sahne-1)."""
-import json, os, shutil, subprocess, sys
+import json, os, shutil, subprocess, sys, urllib.parse
 
 KOK = os.path.dirname(os.path.abspath(__file__))
-proje = sys.argv[1].rstrip("/")
+proje = sys.argv[1].rstrip("/\\")
 GECIS = sys.argv[sys.argv.index("--gecis") + 1] if "--gecis" in sys.argv else "BookFlip"
 P = os.path.join(KOK, proje)
 Z = json.load(open(os.path.join(P, "zaman.json")))
@@ -43,8 +43,9 @@ for i, s in enumerate(S):
         d = os.path.join(IS, f"gecis{i}"); os.makedirs(d + "/a"); os.makedirs(d + "/b")
         ff("-i", s["_v"], "-vf", f"select=gte(n\\,{s['_k'] - N})", "-vsync", "0", "-start_number", "0", d + "/a/%04d.png")
         ff("-i", S[i + 1]["_v"], "-vf", f"select=lt(n\\,{N})", "-vsync", "0", "-start_number", "0", d + "/b/%04d.png")
-        rel = os.path.relpath(d, KOK)
-        subprocess.run([sys.executable, os.path.join(KOK, "ortak/yakala.py"), f"ortak/gecis.html?k={rel}&ad={GECIS}&n={N}&w={W}&h={H}",
+        rel = os.path.relpath(d, KOK).replace(os.sep, "/")
+        q = urllib.parse.urlencode({"k": rel, "ad": GECIS, "n": N, "w": W, "h": H})
+        subprocess.run([sys.executable, os.path.join(KOK, "ortak/yakala.py"), f"ortak/gecis.html?{q}",
                         d + "/cikis", str(W), str(H)], check=True)
         gv = os.path.join(IS, f"gecis{i}.mp4")
         ff("-framerate", str(FPS), "-i", d + "/cikis/%04d.png", *KOD, gv)
@@ -89,7 +90,7 @@ if "--etiket" in sys.argv:
         zincir.append(f"{onceki}[e{k}]overlay={x}:{y}:enable='between(t,{ta:.3f},{tb:.3f})'[v{k}]"); onceki = f"[v{k}]"
     _etiket = (girdi, zincir, onceki, os.path.join(IS, "etiketli.mp4"))
 liste = os.path.join(IS, "liste.txt")
-open(liste, "w").write("".join(f"file '{p}'\n" for p in parca))
+open(liste, "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(p).replace(os.sep, '/')}'\n" for p in parca))
 sessiz = os.path.join(IS, "sessiz.mp4")
 ff("-f", "concat", "-safe", "0", "-i", liste, "-c", "copy", sessiz)
 if "--etiket" in sys.argv:

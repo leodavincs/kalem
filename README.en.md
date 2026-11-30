@@ -49,12 +49,28 @@ The table reflects one person's taste: 20 tools raced on the same scene and were
 
 ## Install
 
-Needs macOS or Linux, Node 20+, Python 3, ffmpeg, Google Chrome and [Claude Code](https://claude.com/claude-code). Manim is optional.
+Needs macOS, Linux or Windows 10/11, Node 20+, Python 3, ffmpeg, Google Chrome and [Claude Code](https://claude.com/claude-code). Manim is optional.
 
 ```bash
 git clone https://github.com/leodavincs/kalem.git
 cd kalem
 ./kurulum.sh
+```
+
+### Windows 10/11
+
+Install Git for Windows (Git Bash), Node 20+, Python 3, ffmpeg and Google Chrome. Install the packages from PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\kurulum.ps1
+```
+
+Run the scene scripts (`calistir.sh`) from Git Bash; first check that `python3`, `node`, `ffmpeg` and `ffprobe` resolve there. If Chrome is not in its default location, set `CHROME` to `chrome.exe`. For a Manim virtual environment, set `MANIM_PY` to `.venv-manim/Scripts/python.exe`.
+
+```bash
+export CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe'   # only if it lives elsewhere
+bash ornek/ucan-makine/sahneler/01-paperjs/calistir.sh
+python3 birlestir.py ornek/ucan-makine --gecis BookFlip --etiket
 ```
 
 ## Use

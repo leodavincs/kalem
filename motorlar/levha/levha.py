@@ -13,6 +13,7 @@ Parça türleri: disk (elips içi tamamı döner) · disli (jant + diş silueti 
 import json, os, re, subprocess, sys, time
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS"): os.environ.setdefault(_k, "1")   # fork'lu paralel render kilitlenmesin
 import cv2, numpy as np
+import gorsel_io as gio   # Unicode-safe imread/imwrite (Windows)
 cv2.setNumThreads(0)
 import mekanizma as MEK
 from scipy import ndimage
@@ -31,11 +32,11 @@ if T.get("ders") and SEVIYE != "8":               # lise: hareket ders kitabı �
     for _p in T["parcalar"]:
         if _p["ad"] in T["ders"].get("kareler_lise", {}): _p["hareket"]["kareler"] = T["ders"]["kareler_lise"][_p["ad"]]
     T["smax"] = T["ders"].get("smax_lise", T.get("smax"))
-REF = cv2.imread(os.path.join(D, T["gorsel"])); H0, W0 = REF.shape[:2]; G = cv2.cvtColor(REF, cv2.COLOR_BGR2GRAY).astype(np.float32)
+REF = gio.imread(os.path.join(D, T["gorsel"])); H0, W0 = REF.shape[:2]; G = cv2.cvtColor(REF, cv2.COLOR_BGR2GRAY).astype(np.float32)
 if INV: G = 255 - G                               # "mürekkep koyu, kâğıt açık" varsayımı korunur
 W, H, FPS = 1920, 1080, 30; SC = H / H0; OX = (W - W0 * SC) / 2
 YY, XX = np.mgrid[0:H0, 0:W0].astype(np.float32)
-GB_IMG = cv2.imread(os.path.join(D, T["gorsel_b"])) if T.get("gorsel_b") else None   # (b): yalnız gövde
+GB_IMG = gio.imread(os.path.join(D, T["gorsel_b"])) if T.get("gorsel_b") else None   # (b): yalnız gövde
 ZMN = T.get("zaman", {})
 OLC = []; T0 = time.time()
 def adim(ad): OLC.append((ad, round(time.time() - T0, 1))); print(f"[{time.time() - T0:6.1f} sn] {ad}", flush=True)
@@ -50,7 +51,7 @@ def sekil(e, shape=(H0, W0)):
     return m
 ON = np.zeros((H0, W0), np.uint8)
 for e in T["on"]: ON = np.maximum(ON, sekil(e))
-if T.get("on_maske") and os.path.exists(T["on_maske"]): ON = np.maximum(ON, cv2.imread(T["on_maske"], 0))
+if T.get("on_maske") and os.path.exists(T["on_maske"]): ON = np.maximum(ON, gio.imread(T["on_maske"], cv2.IMREAD_GRAYSCALE))
 P = {p["ad"]: p for p in T["parcalar"]}
 def kutup(p): c = p["c"]; u, v = (XX - c[0]) / p["sx"], (YY - c[1]) / p["sy"]; return np.hypot(u, v), np.degrees(np.arctan2(v, u)) % 360
 def alfa_sekil(p):
@@ -695,10 +696,12 @@ if __name__ == "__main__":
     isler = [(int(sinir[k]), int(sinir[k + 1]), os.path.join(ISK, f"p{k:03d}.mp4")) for k in range(CEK) if sinir[k + 1] > sinir[k]]
     if CEK == 1: sonuc = [parca_ciz(isler[0])]
     else:
-        with mp.get_context("fork").Pool(CEK) as havuz: sonuc = havuz.map(parca_ciz, isler, chunksize=1)
+        if "fork" in mp.get_all_start_methods(): Havuz = mp.get_context("fork").Pool
+        else: from multiprocessing.dummy import Pool as Havuz   # Windows: no fork; threads keep the module globals
+        with Havuz(CEK) as havuz: sonuc = havuz.map(parca_ciz, isler, chunksize=1)
     KARE, fark, ozet = {}, [], []
     for k_, f_, o_ in sonuc: KARE.update(k_); fark += f_; ozet += o_
-    open(os.path.join(ISK, "liste.txt"), "w").write("".join(f"file '{y}'\n" for _, _, y in isler))
+    open(os.path.join(ISK, "liste.txt"), "w", encoding="utf-8").write("".join(f"file '{os.path.abspath(y).replace(os.sep, '/')}'\n" for _, _, y in isler))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(ISK, "liste.txt"), "-c", "copy", C + "-dur.mp4"], check=True)
     open(C + "-ozet.txt", "w").write("\n".join(ozet) + "\n"); shutil.rmtree(ISK, ignore_errors=True)
     adim(f"kareler yazıldı ({CEK} çekirdek, {N} kare, mp4 birleştirildi)")
@@ -707,7 +710,7 @@ if __name__ == "__main__":
         for k in ks:
             t_ = cv2.resize(KARE[k], sz, interpolation=cv2.INTER_AREA); cv2.putText(t_, f"kare {k} ({k / 30:.1f} sn)", (8, 22), 0, .55, (30, 30, 160), 2); Tl.append(t_)
         while len(Tl) % cols: Tl.append(np.zeros_like(Tl[0]))
-        cv2.imwrite(ad, np.vstack([np.hstack(Tl[r:r + cols]) for r in range(0, len(Tl), cols)]))
+        gio.imwrite(ad, np.vstack([np.hstack(Tl[r:r + cols]) for r in range(0, len(Tl), cols)]))
     ks = sorted(KARE); izg([k for k in ks if k < OL], C + "-olusum-izgara.png", 4, (480, 270)); izg([k for k in ks if k >= OL - 1], C + "-kontrol.png", 3, (640, 360))
     yak = []
     YK = [OL + k for k in T["yakin_kareler"]] if T.get("yakin_kareler") else [k for k in ks if k >= OL][:4]
@@ -718,6 +721,6 @@ if __name__ == "__main__":
         for k in YK:
             cr = KARE[k][max(0, Y - h):Y + h, max(0, X - h):X + h]; cr = cv2.resize(cr, (300, 300), interpolation=cv2.INTER_CUBIC); cv2.putText(cr, f"{p['ad']} k{k}", (6, 18), 0, .5, (30, 30, 160), 1); sat.append(cr)
         yak.append(np.hstack(sat))
-    cv2.imwrite(C + "-yakin.png", np.vstack(yak)); adim("kontrol görüntüleri")
+    gio.imwrite(C + "-yakin.png", np.vstack(yak)); adim("kontrol görüntüleri")
     en = max(fark); s = "\n".join([f"{a}: {b} sn" for a, b in OLC] + rap + [f"oluşumda en büyük kare farkı {max(f for f, i in fark if i < OL):.3f}", f"tüm videoda en büyük kare farkı {en[0]:.3f} (kare {en[1]})", f"kare {N} ({N / 30:.1f} sn)"])
     open(C + "-olcum.txt", "w").write(s + "\n"); print(s)

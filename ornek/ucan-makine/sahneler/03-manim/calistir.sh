@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 PY="${MANIM_PY:-python3}"   # Manim kurulu python; başka bir ortamsa MANIM_PY ile ver
 T=$(mktemp -d)
-$PY -m manim render -r 1920,1080 --fps 30 --media_dir "$T" -v WARNING sahne.py Kaldirma
+"$PY" -m manim render -r 1920,1080 --fps 30 --media_dir "$T" -v WARNING sahne.py Kaldirma
 SRC=$(find "$T" -name Kaldirma.mp4 | head -1)
 # tam 240 kare: fazlayı kes, eksiği son kareyi tutarak uzat
 ffmpeg -y -v error -i "$SRC" -vf "tpad=stop_mode=clone:stop=30,trim=end_frame=240,setpts=PTS-STARTPTS,fps=30,format=yuv420p" -c:v libx264 -crf 14 -pix_fmt yuv420p -r 30 video.mp4

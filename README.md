@@ -72,7 +72,7 @@ Bu tablo bir kişinin zevkiyle kuruldu: 20 araç aynı sahneyle yarıştırıld�
 
 ## Kurulum
 
-Gerekenler: macOS ya da Linux, Node 20+, Python 3, ffmpeg, Google Chrome, [Claude Code](https://claude.com/claude-code). Manim isteğe bağlı.
+Gerekenler: macOS, Linux ya da Windows 10/11, Node 20+, Python 3, ffmpeg, Google Chrome, [Claude Code](https://claude.com/claude-code). Manim isteğe bağlı.
 
 ```bash
 git clone https://github.com/leodavincs/kalem.git
@@ -81,6 +81,22 @@ cd kalem
 ```
 
 Formül sahneleri için Manim: `python3 -m pip install manim` (ya da `MANIM_PY` ile başka bir python göster).
+
+### Windows 10/11
+
+Git for Windows (Git Bash), Node 20+, Python 3, ffmpeg ve Google Chrome kur. Paketleri PowerShell'de kur:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\kurulum.ps1
+```
+
+Sahne betiklerini (`calistir.sh`) Git Bash'te çalıştır. Önce `python3`, `node`, `ffmpeg` ve `ffprobe`'un orada bulunduğuna bak. Chrome varsayılan yerinde değilse `CHROME` değişkenine `chrome.exe` yolunu ver. Manim için sanal ortam kullanıyorsan `MANIM_PY` olarak `.venv-manim/Scripts/python.exe` göster.
+
+```bash
+export CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe'   # yalnız başka bir yerdeyse
+bash ornek/ucan-makine/sahneler/01-paperjs/calistir.sh
+python3 birlestir.py ornek/ucan-makine --gecis BookFlip --etiket
+```
 
 ## Kullanım
 
