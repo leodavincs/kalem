@@ -9,7 +9,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _WIN_CHROME = [os.path.join(p, "Google", "Chrome", "Application", "chrome.exe")
                for p in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")) if p]
 _VARSAYILAN_CHROME = {"win32": next((p for p in _WIN_CHROME if os.path.isfile(p)), r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
-                      "linux": "google-chrome"}.get(sys.platform, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+                      "linux": shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser") or "google-chrome"}.get(sys.platform, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 CHROME = os.environ.get("CHROME", _VARSAYILAN_CHROME)   # Windows portu (FC Youtube Editör, 30.11.2026)
 ANGLE = {"win32": "d3d11", "darwin": "metal"}.get(sys.platform, "default")
 sayfa, cikis = sys.argv[1], os.path.abspath(sys.argv[2])
